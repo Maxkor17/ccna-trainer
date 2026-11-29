@@ -46,7 +46,7 @@ await step("головна відкривається", async () => { await has(
 await step("ліниве завантаження модулів: стаб → модуль → екран", async () => {
   const before = await page.evaluate(() => [typeof ccCheck, typeof INTERVIEW, typeof BUGS, !!ACTS.confcheck._stub]); if (before.join() !== "undefined,undefined,undefined,true") throw new Error("модулі вже завантажені на старті: " + before);
   await page.evaluate(() => ACTS.confcheck()); await page.waitForFunction(() => typeof ccCheck === "function" && view === "confcheck", null, { timeout: 5000 }); await has("Аналізатор конфігурацій");
-  await page.evaluate(() => loadLazy("all")); await page.waitForFunction(() => typeof INTERVIEW !== "undefined" && typeof BUGS !== "undefined" && typeof pcNew === "function" && typeof shCats === "function" && typeof icsBuild === "function", null, { timeout: 8000 }); await home(); });
+  await page.evaluate(() => loadLazy("all")); await page.waitForFunction(() => typeof INTERVIEW !== "undefined" && typeof BUGS !== "undefined" && typeof pcNew === "function" && typeof shCats === "function" && typeof icsBuild === "function" && typeof wlcGen === "function" && typeof saeGen === "function" && typeof cabEval === "function" && typeof jrData === "function", null, { timeout: 8000 }); await home(); });
 await step("вкладки головної: Практика, Прогрес, Інструменти, Усе", async () => {
   await act('[data-act="hometab"][data-v="prac"]'); await has("Тест модуля"); await has("Симуляція CCNA");
   await act('[data-act="hometab"][data-v="prog"]'); await has("Статистика");
@@ -323,6 +323,30 @@ await step("черговий адмін: зміна з 3 тікетів, зак�
   for (let i = 0; i < 3; i++) { await has("Зміна чергового: тікет " + (i + 1)); await page.evaluate(() => { LAB.N = CLI.solveNet(LAB.sc); }); await act('[data-act="labcheck"]'); await has("Закрити тікет");
     const k = await page.evaluate(() => shCats(LAB.ts.faults)[0]); await act(`[data-act="shcat"][data-k="${k}"]`); await act('[data-act="shclose"]'); }
   await has("Підсумок зміни"); await has("MTTR"); const L = await page.evaluate(() => lsGet(SH_LS, {})); if (L.tickets.length !== 3 || L.shifts.length !== 1 || L.tickets.some(t => !t.hit)) throw new Error(JSON.stringify(L).slice(0, 300)); await home(); });
+await step("GUI WLC: WPA2-PSK через інтерфейс", async () => {
+  await page.evaluate(() => ACTS.wlc()); await act('[data-act="wlcstart"][data-s="psk"]'); const P = await page.evaluate(() => WLV.P);
+  await act('[data-act="wlcgo"][data-p="controller"]'); await act('[data-act="wlcifnewf"]'); await page.fill("#nifn", P.ifName); await page.fill("#nifv", String(P.vlan)); await act('[data-act="wlcifnew"]');
+  await page.fill("#ifip", P.ip); await page.fill("#ifm", P.mask); await page.fill("#ifg", P.gw); await page.fill("#ifd", P.dhcp); await act('[data-act="wlcifapply"]'); await has("Інтерфейс оновлено");
+  await act('[data-act="wlcgo"][data-p="wlans"]'); await act('[data-act="wlcgo"][data-s="new"]'); await page.fill("#nwp", P.ssid); await page.fill("#nws", P.ssid); await page.selectOption("#nwi", String(P.wid)); await act('[data-act="wlcwnew"]');
+  await page.check("#wen"); await page.selectOption("#wif", P.ifName); await act('[data-act="wlctab"][data-t="security"]'); await page.uncheck("#wdot1x"); await page.check("#wpsk"); await page.fill("#wpskv", P.psk); await act('[data-act="wlcwapply"]');
+  page.once("dialog", d => d.accept()); await act('[data-act="wlcsavecfg"]'); await act('.wbar [data-act="wlcgo"][data-p="monitor"]'); await act('[data-act="wlcgo"][data-p="monitor"][data-s="clients"]'); await has("RUN"); await act('[data-act="wlccheck"]'); await has("Готово за"); await page.evaluate(() => ACTS.wlcquit()); await home(); });
+await step("Skills Assessment ENSA: еталон дає 100%", async () => {
+  await page.evaluate(() => { lsSet(SAE_CUR, null); ACTS.saensa(); }); await act('[data-act="saenew"]'); await has("OSPF"); const t = await page.evaluate(() => { const S = saeSolution(saeGen(lsGet(SAE_CUR).seed)); return ["R1", "R2", "R3"].map(h => S[h].join("\n")).join("\n!\n"); });
+  await page.fill("#saetext", t); await act('[data-act="saecheck"]'); await has("(100%)"); page.once("dialog", d => d.accept()); await act('[data-act="saequit"]'); await home(); });
+await step("Wi-Fi на плані: перемістити AP і змінити канал", async () => {
+  await page.evaluate(() => { lsSet(RF_LS, null); WFV = null; ACTS.rf(); }); await act('[data-act="rfstart"][data-s="office"]'); await has("Вимоги"); const b = await page.locator("#rfmap").boundingBox();
+  await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.8); const ap = await page.evaluate(() => WFV.aps[0]); if (ap.x < 20 || ap.y < 12) throw new Error("AP не перемістилась: " + JSON.stringify(ap));
+  await page.selectOption("#rfch", "11"); if ((await page.evaluate(() => WFV.aps[0].ch)) !== 11) throw new Error("канал не змінився"); await act('[data-act="rfov"][data-k="int"]'); await act('[data-act="rfq"][data-q="0"][data-o="0"]'); await page.evaluate(() => ACTS.rfquit()); await home(); });
+await step("Мережа з нуля: план, еталон, прогін у симуляторі", async () => {
+  await page.evaluate(() => { lsSet(DS_LS, null); DSV = null; ACTS.design(); }); await act('[data-act="dsstart"][data-s="office"]'); page.on("dialog", d => d.accept().catch(() => { }));
+  await act('[data-act="dsplan"]'); await has("VLAN має бути"); await act('[data-act="dsauto"]'); await has("План коректний"); await act('[data-act="dssol"]'); await act('[data-act="dsrun"]'); await has("3. Перевірка: 100%"); await page.evaluate(() => { DSV = null; lsSet(DS_LS, null); }); await home(); });
+await step("Яку команду ввести + перевірка змін", async () => {
+  await page.evaluate(() => ACTS.whichcmd()); await act('[data-act="wcstart"][data-n="10"]'); await act('[data-act="wcpick"][data-k="0"]'); await has("Далі"); const o = await page.locator(".cmdline").first().textContent(); if (!o || o.length < 20) throw new Error("немає виводу"); await page.evaluate(() => ACTS.wcquit());
+  await page.evaluate(() => ACTS.cab()); await act('[data-act="cabopen"][data-id="trunk-allowed"]'); await page.check("#cabp0"); await page.check("#cabp1"); await act('[data-act="cabvote"][data-v="reject"]'); await has("Вердикт правильний"); await page.evaluate(() => ACTS.cabquit()); await home(); });
+await step("сторінка прогресу і Telegram", async () => {
+  await page.evaluate(() => ACTS.journey()); await has("Сторінка прогресу"); await act('[data-act="jrprev"]'); if (!(await page.locator("iframe[srcdoc]").count())) throw new Error("немає перегляду");
+  await page.evaluate(() => ACTS.telegram()); await has("@BotFather"); const q = await page.evaluate(() => tgQueue()); if (!Array.isArray(q.due) || !Array.isArray(q.weak)) throw new Error("черга");
+  const id = await page.evaluate(() => QB.find(x => (x.type || "mc") === "mc").id); await page.evaluate(i => { location.hash = "#q=" + i; }, id); await page.waitForTimeout(200); await has("Питання дня"); await page.evaluate(() => { view = "home"; S = null; render(); }); });
 await step("налаштування", async () => { await page.evaluate(() => { view = "settings"; render(); }); await has("Норма часу"); await home(); });
 
 for (const extra of (globalThis.SMOKE_EXTRA || [])) await step(extra.name, () => extra.fn({ page, act, home, has }));

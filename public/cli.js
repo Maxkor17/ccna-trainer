@@ -394,6 +394,7 @@ for(const m of ["user","exec"]){
 }
 const SV=s=>{ s.svc=s.svc||{ntp:[],hosts:[],trap:null,snmp:[],lldp:false,cdp:true,tsLog:false,buffered:null,location:null,contact:null}; return s.svc; };
 add(C,"ntp server <ip>",(s,a)=>{ const v=SV(s); if(!v.ntp.includes(a[0])) v.ntp.push(a[0]); });
+add(C,"ntp master",s=>{ SV(s).ntpMaster=8; }); add(C,"ntp master <n>",(s,a)=>{ const n=Number(a[0]); if(!(n>=1&&n<=15)) return "% Invalid stratum (1-15)"; SV(s).ntpMaster=n; }); add(C,"no ntp master",s=>{ delete SV(s).ntpMaster; });
 add(C,"no ntp server <ip>",(s,a)=>{ const v=SV(s); v.ntp=v.ntp.filter(x=>x!==a[0]); });
 add(C,"logging host <ip>",(s,a)=>{ const v=SV(s); if(!v.hosts.includes(a[0])) v.hosts.push(a[0]); });
 add(C,"logging <ip>",(s,a)=>{ const v=SV(s); if(!v.hosts.includes(a[0])) v.hosts.push(a[0]); });
@@ -417,7 +418,7 @@ add("if","cdp enable",F(i=>{ i.cdpOff=false; }));
 function svcRun(s){ const v=s.svc; if(!v) return []; const L=[];
   if(v.tsLog) L.push("service timestamps log datetime msec"); if(v.buffered) L.push("logging buffered "+v.buffered); if(v.trap) L.push("logging trap "+v.trap); for(const h of v.hosts) L.push("logging host "+h);
   for(const c of v.snmp) L.push("snmp-server community "+c.name+" "+(c.rw?"RW":"RO")+(c.acl?" "+c.acl:"")); if(v.location) L.push("snmp-server location "+v.location); if(v.contact) L.push("snmp-server contact "+v.contact);
-  if(!v.cdp) L.push("no cdp run"); if(v.lldp) L.push("lldp run"); for(const n of v.ntp) L.push("ntp server "+n); return L; }
+  if(!v.cdp) L.push("no cdp run"); if(v.lldp) L.push("lldp run"); if(v.ntpMaster) L.push("ntp master"+(v.ntpMaster===8?"":" "+v.ntpMaster)); for(const n of v.ntp) L.push("ntp server "+n); return L; }
 
 // ================= IPv6 =================
 const V6MAX=(1n<<128n)-1n;

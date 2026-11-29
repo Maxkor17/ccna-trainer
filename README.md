@@ -46,6 +46,13 @@
 - карта прогалин Obsidian: 44 поняття CCNA проти нотаток у vault, SR-карток і точності в тренажері, експорт MOC .md;
 - «Черговий адмін»: зміна з 3–5 тікетів з прихованими поломками, SLA за пріоритетом, закриття з діагнозом, MTTR і статистика причин;
 - Ansible: resource-модулі ios_vlans / ios_interfaces / ios_l2_interfaces і режими --check / --diff.
+- емулятор веб-інтерфейсу Cisco WLC (AireOS): WLAN з WPA2-PSK і WPA2-Enterprise/RADIUS, внутрішній DHCP, QoS, пошук несправностей через MONITOR → Clients;
+- тренування Skills Assessment ENSA: OSPF, маршрут за замовчуванням, PAT і статичний NAT, ACL, SSH, NTP, syslog; еталон перевірено в симуляторі, топологію можна відкрити в пісочниці;
+- планування Wi-Fi на плані поверху: точки доступу, канали 2,4/5 ГГц, потужність, стіни; карта RSSI, co-/adjacent-channel перешкоди, 4 сценарії з питаннями;
+- «Мережа з нуля»: бізнес-вимоги → VLSM-план → конфігурації R1/S1 → перевірка в симуляторі (DHCP, NAT, ізоляція сегментів) → документація .md;
+- «Яку команду ввести?»: 33 ситуації «симптом → show-команда» зі справжнім виводом лаби й підсвіченою відповіддю;
+- «Перевірка змін (CAB)»: 12 запитів на зміну з diff — прогноз і вердикт, наслідки обчислює симулятор;
+- сторінка прогресу для резюме (README з бейджами, index.html, journey.json у ваш репозиторій GitHub) і Telegram «питання дня» через GitHub Actions; посилання на питання #q=<id>.
 
 **Безкоштовно:** сайт — GitHub Pages, вхід і база — Firebase (план Spark, без картки). Працює з будь-якого пристрою, встановлюється на телефон як додаток (PWA), прогрес синхронізується між пристроями.
 
@@ -99,11 +106,16 @@ public/                  ← усе, що публікується на сайт
   app-forecast.js, app-gapmap.js ← прогноз готовності, експорт .ics, карта прогалин Obsidian
   app-english.js, app-shift.js   ← англійська для іспиту, «Черговий адмін»
   glossary2.js           ← друга частина глосарію UA↔EN
+  app-wlc.js, app-rf.js  ← GUI WLC і планування Wi-Fi
+  app-saensa.js          ← Skills Assessment ENSA
+  app-design.js, app-whichcmd.js, app-cab.js ← «Мережа з нуля», «Яку команду ввести?», перевірка змін
+  app-journey.js, app-telegram.js ← сторінка прогресу і черга для Telegram-бота
   app-lazy.js            ← завантаження модулів на вимогу (групи iv, tools, practice)
   tr-*.js                ← переклади, вантажаться лише в англійському режимі
   sw.js, manifest.webmanifest, icon-*.png  ← PWA (офлайн, встановлення)
 src/cli/NN-*.js          ← фрагменти симулятора (граматика, show, мережевий двигун, ПК, лаби, troubleshooting)
 scripts/build-cli.mjs    ← збирає public/cli.js з фрагментів (--check — перевірка в CI)
+scripts/daily-question.mjs ← Telegram «питання дня» (workflow .github/workflows/daily-question.yml; --dry-run для перевірки)
 firestore.rules          ← правила доступу до бази (вставити в консоль Firebase)
 .github/workflows/deploy.yml ← автодеплой на GitHub Pages після кожного push у main
 tests/run.js             ← автотести даних і симулятора (node tests/run.js)

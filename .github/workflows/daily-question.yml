@@ -1,0 +1,27 @@
+name: Telegram — питання дня
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # щодня ~07:17 за Києвом взимку (UTC+2), 08:17 влітку
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Надіслати питання
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          QUEUE_TOKEN: ${{ secrets.QUEUE_TOKEN }}
+          QUEUE_REPO: ${{ vars.QUEUE_REPO }}
+          QUEUE_PATH: ${{ vars.QUEUE_PATH }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: node scripts/daily-question.mjs
