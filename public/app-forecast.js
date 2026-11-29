@@ -9,7 +9,7 @@ const rdDay = iso => { const [y, m, d] = iso.split("-").map(Number); return Math
 const rdIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
 function rdSeries() { const ver = bpVer(); const allp = Object.entries(flags).filter(([k, v]) => k.startsWith("rd:") && v && typeof v.s === "number"); const same = allp.filter(([, v]) => !v.v || v.v === ver);
   const pts = (same.length >= 3 ? same : allp).map(([k, v]) => ({ d: k.slice(3), s: v.s, k: "snap" }));
-  const sims = exams.filter(e => e.ccna && (e.bp || "v1.1") === ver && e.n >= 40).map(e => ({ d: dkey(new Date(e.ts)), s: Math.round(300 + 700 * e.correct / e.n), k: "sim" }));
+  const sims = exams.filter(e => e.ccna && (e.bp || "v1.1") === ver && e.n >= 40).map(e => ({ d: dkey(new Date(e.ts)), s: Math.round(300 + 700 * e.correct / e.n), k: "sim" })).concat(lsGet("ccna.cat.hist", []).filter(h => h.ver === ver).map(h => ({ d: dkey(new Date(h.ts)), s: h.score, k: "cat" })));
   return { pts: pts.sort((a, b) => a.d < b.d ? -1 : 1), sims: sims.sort((a, b) => a.d < b.d ? -1 : 1), ver }; }
 function rdMinutes(from, to) { let m = 0; for (const [k, v] of Object.entries(daily)) if (k >= from && k <= to) m += (v && v.m) || 0; return m; }
 // Лінійна регресія за знімками останніх 28 днів (свіжіші важать більше); симуляції додаються з вагою 2
@@ -60,7 +60,7 @@ VIEWS.readiness = { html: () => { rdSnap(); const P = rdPlan(); const T = P.T; c
     ${P.eff ? `<div class="kv"><span>Віддача</span><span>≈ ${Math.round(P.eff * 10) / 10} бала за годину</span></div>` : ""}
     ${P.hpwNeed != null && T.cur < RD_SAFE ? `<div class="kv"><span>Потрібно до ${RD_SAFE} (із запасом)</span><b>≈ ${P.hpwNeed} год/тиж</b></div>` : ""}
     ${rdChart(P)}
-    <p class="small muted" style="margin:4px 0 0">Лінія — щоденні знімки прогнозованого бала (той самий, що в «🔮 Прогноз здачі»), квадрати — симуляції на 40+ питань, пунктир — тренд за 28 днів (свіжі дні важать більше) з коридором похибки. Знімок робиться автоматично щодня, коли ви відкриваєте застосунок.</p></div>
+    <p class="small muted" style="margin:4px 0 0">Лінія — щоденні знімки прогнозованого бала (той самий, що в «🔮 Прогноз здачі»), квадрати — симуляції на 40+ питань і адаптивні іспити, пунктир — тренд за 28 днів (свіжі дні важать більше) з коридором похибки. Знімок робиться автоматично щодня, коли ви відкриваєте застосунок.</p></div>
   <div class="card"><h2>Що зробити, щоб прискорити</h2><ul class="small" style="margin:0;padding-left:18px">${(passForecast(T.S.ver).gaps || []).slice(0, 4).map(g => `<li>Слабка тема <b>${esc(g.id)}</b> — ${esc(g.name || tlabel(g.id))}</li>`).join("")}<li>Повна симуляція раз на 3–4 дні: вона важить у прогнозі найбільше</li><li>Черга повторення: ${reviewQueue().length} карток</li></ul>
     <div class="row" style="margin-top:8px"><button class="primary" data-act="icsview">📅 Розклад у календар (.ics)</button><button data-act="bpview">Карта тем</button></div></div>
   <button class="ghost" data-act="home">На головну</button>`; } };

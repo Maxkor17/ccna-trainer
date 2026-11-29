@@ -27,6 +27,7 @@ function reach(st,dst){ if(dst==="127.0.0.1"||dst==="localhost") return {ok:true
 function run1(st,line,stdin){
   let toks=line.match(/"[^"]*"|'[^']*'|\S+/g)||[]; toks=toks.map(t=>t.replace(/^["']|["']$/g,"")); let sudo=false; if(toks[0]==="sudo"){ sudo=true; toks.shift(); }
   const [cmd,...a]=toks; const out=[]; const err=m=>({out:m,err:true});
+  if(st.lx&&window.BASH_EXT){ const xr=window.BASH_EXT(st,cmd,a,sudo,stdin,toks); if(xr) return xr; }
   switch(cmd){
     case undefined: return {out:""};
     case "pwd": return {out:st.cwd};
@@ -143,6 +144,6 @@ const SCEN=[
    "Заблокуйте адресу: sudo ufw deny from <IP> (або sudo iptables -A INPUT -s <IP> -j DROP)."],
   check:st=>{ const rd=p=>((st.fs[p]||{}).c||"").trim(); return [[rd("/home/maksym/attacker.txt")==="203.0.113.77","~/attacker.txt — IP атакувальника"],[rd("/home/maksym/count.txt")==="41","~/count.txt — кількість невдалих спроб з нього"],[rd("/home/maksym/user.txt")==="backup","~/user.txt — скомпрометований обліковий запис"],[(st.fw||[]).includes("203.0.113.77"),"IP заблоковано файрволом"]]; },
   sol:"sudo grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn\necho 203.0.113.77 > ~/attacker.txt\nsudo grep \"Failed password\" /var/log/auth.log | grep -c 203.0.113.77\necho 41 > ~/count.txt\nsudo grep Accepted /var/log/auth.log | grep 203.0.113.77\necho backup > ~/user.txt\nsudo ufw deny from 203.0.113.77"}];
-function start(sc){ return Session(newState()); }
-window.BASH={SCEN,start,Session,newState};
+function start(sc){ const st=newState(); if(sc&&typeof sc.init==="function") sc.init(st); return Session(st); }
+window.BASH={SCEN,start,Session,newState,util:{norm,parent,ip2n,inNet,ipRe}};
 })();
