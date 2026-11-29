@@ -52,5 +52,7 @@ for(const [a,b,want] of EC){ const N=ec(a,b); const got=["Gi0/1","Gi0/2"].every(
   const plain=r.exec("ping 172.16.3.10"), src=r.exec("ping 172.16.3.10 source 192.168.1.1"); ok(/!!!!/.test(plain)&&/Success rate is 0 percent/.test(src),"extended ping: без source проходить, з source LAN — ні (немає зворотного маршруту)");
   const tr=r.exec("traceroute 172.16.3.10 source 192.168.1.1"); ok(/traceroute|Tracing/i.test(tr)&&!/Invalid/.test(tr),"traceroute ... source: команда приймається");
   const R=C.solveNet(sc); ok(sc.check(R).every(x=>x[0]),"net-xping: еталонне рішення проходить"); }
+{ const {ses}=C.startNet({def:()=>({devices:{R1:{type:"router"}},links:[]})}); const r=ses.R1; r.exec("enable"); r.exec("conf t"); r.exec("ntp master 3"); const bad=r.exec("ntp master 20"); r.exec("end");
+  ok(/^ntp master 3$/m.test(r.exec("show running-config"))&&/Invalid/.test(bad),"ntp master <stratum> у running-config, stratum 1–15"); }
 console.log(fails? "\n❌ Модульні тести: помилок "+fails+" з "+n : "\n✅ Модульні тести симулятора: "+n+" перевірок");
 process.exit(fails?1:0);

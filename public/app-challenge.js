@@ -61,3 +61,5 @@ ACTS.chgo = () => chStart(CHV.ch);
 ACTS.chopen = el => { const r = lsGet(CH_LS, {})[el.dataset.id]; if (r) { CHV = { mode: "cmp", ch: r.ch, other: null }; render(); } };
 ACTS.chsendch = () => { const ch = Object.assign({}, CHV.ch); delete ch.week; chShare("ch", ch, chName() + " кидає тобі виклик: " + ch.title); };
 ACTS.chsendres = () => { const me = lsGet(CH_LS, {})[CHV.ch.id]; if (!me) return; const ch = Object.assign({}, CHV.ch); delete ch.week; chShare("chr", { ch, r: { name: chName(), correct: me.correct, n: me.n, dur: me.dur, bits: me.bits } }, `${chName()}: ${me.correct}/${me.n} у челенджі «${ch.title}». Твій хід!`); };
+// Посилання на одне питання (#q=<id>) — з Telegram «питання дня» та інших нотаток
+function qOpenShared() { const m = location.hash.match(/^#q=([\w.:-]+)$/); if (!m) return; const id = decodeURIComponent(m[1]); try { history.replaceState(null, "", location.pathname); } catch (e) { } const q = QMAP[id]; if (!q) { alert("Питання " + id + " не знайдено"); return; } startSession("train", [q], "📨 Питання дня"); }
