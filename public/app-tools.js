@@ -252,6 +252,7 @@ function renderLab(){
   ${sc.sb?sandboxEditor():""}${sc.discover?discoverCard():""}
   <div id="walk">${LAB.walk?renderWalk():""}</div>
   ${tabs}
+  ${LAB.ses[LAB.cur]&&LAB.ses[LAB.cur].state&&LAB.ses[LAB.cur].state.edit?`<div class="card" style="margin:6px 0;padding:8px"><div class="small"><b>GNU nano</b> · ${esc(LAB.ses[LAB.cur].state.edit.path)}</div><textarea id="lxed" rows="14" spellcheck="false" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;margin-top:4px">${esc(LAB.ses[LAB.cur].state.edit.text)}</textarea><div class="row" style="margin-top:6px"><button class="primary" data-act="lxsave">💾 Зберегти (^O) і вийти</button><button class="ghost" data-act="lxquit">Вийти без збереження (^X)</button></div></div>`:""}
   ${LAB.ses[LAB.cur]?`<div class="term" id="term">${esc(LAB.outs[LAB.cur]||"")}</div>
   <div class="termin"><span id="tprompt">${esc(LAB.ses[LAB.cur].prompt())}</span><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Команда"></div>`:`<p class="small muted">Додайте пристрій, щоб відкрити його консоль.</p>`}
   <div class="row" style="margin-top:8px">${LAB.N?`<button data-act="walk" id="walkbtn" ${LAB.N.lastFlow?"":"disabled"}>🔍 Шлях пакета</button>`:""}${LAB.N&&!LAB.ts?`<button data-act="labexport" title="Топологія containerlab, конфіги й рішення для справжнього IOS">📦 На справжній IOS</button>`:""}${sc.sb?`<button data-act="sbreset">Очистити пісочницю</button>`:`<button class="primary" data-act="labcheck">Перевірити</button>`}${sc.sb?"":LAB.ts?`<button data-act="tsgive">${LAB.showSol?"Сховати поломки":"Здатися — показати поломки"}</button><button data-act="tsstart" data-n="${LAB.ts.n}" data-tk="${LAB.ts.tk?1:0}">${LAB.ts.tk?"Новий тікет":"Нова поломка"}</button>${LAB.ts.tk&&!LAB.ts.done?`<span class="small muted" id="tktimer">⏱ 0:00 · команд: ${LAB.hist.length}</span>`:""}`:`<button data-act="labsol">${LAB.showSol?"Сховати рішення":"Показати рішення"}</button><button data-act="labreset">Скинути</button>`}</div>
@@ -270,6 +271,7 @@ function bindLab(){
       if(LAB.N){ for(const [d,m] of LAB.N.recompute()) LAB.outs[d]+=m+"\n"; }
       if(discoverLearn(line)){ const t=$("#dmap"); if(t) LAB.mapText=t.value; LAB.hist.push(line); LAB.hi=LAB.hist.length; render(); return; }
       LAB.hist.push(line); LAB.hi=LAB.hist.length; tin.value="";
+      if(ses.state&&ses.state.edit){ render(); setTimeout(()=>{ const ed=$("#lxed"); if(ed) ed.focus(); },30); return; }
       if(LAB.sc.sb) sbSave(); const wb=$("#walkbtn"); if(wb&&LAB.N&&LAB.N.lastFlow) wb.disabled=false;
       term.textContent=LAB.outs[LAB.cur]; term.scrollTop=term.scrollHeight; $("#tprompt").textContent=LAB.ses[LAB.cur].prompt(); e.preventDefault(); }
     else if(e.key==="ArrowUp"){ if(LAB.hi>0){LAB.hi--; tin.value=LAB.hist[LAB.hi]||"";} e.preventDefault(); }

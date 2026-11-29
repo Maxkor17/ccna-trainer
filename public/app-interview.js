@@ -10,6 +10,7 @@ function ivAuto(points, text) { return points.map(p => { try { return new RegExp
 function ivStart(kind, arg) { const st = ivSet(); let items;
   if (kind === "sc") { const s = INTERVIEW.SC.find(x => x.id === arg); items = s.steps.map((x, i) => ({ kind: "step", id: s.id + "#" + i, cat: s.cat, title: s.title, ua: x.say, en: x.say, points: x.points.map(([t, k]) => ({ t, k })), reveal: x.reveal, last: i === s.steps.length - 1 })); }
   else if (kind === "due") items = shuffle(ivDue()).slice(0, st.n);
+  else if (kind === "ids") items = INTERVIEW.Q.filter(x => (arg || []).includes(x.id));
   else if (kind === "feyn") items = shuffle(INTERVIEW.Q.filter(x => x.cat === "srwe" && (!arg || x.t === arg))).slice(0, arg ? 5 : st.n);
   else { const pool = INTERVIEW.Q.filter(x => st.cats.includes(x.cat) && (!st.lvl || x.lvl === st.lvl)); const fresh = pool.filter(x => !prog["iv:" + x.id]); items = shuffle(fresh).concat(shuffle(pool.filter(x => prog["iv:" + x.id]))).slice(0, st.n); }
   if (!items.length) { alert("Немає питань для вибраних розділів"); return; }

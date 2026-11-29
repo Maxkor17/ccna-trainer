@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 const SHOTS = process.env.SHOTS ? path.join(path.dirname(fileURLToPath(import.meta.url)), "shots") : null;
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png" };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, "http://x").pathname); const f = path.join(ROOT, u === "/" ? "index.html" : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -46,7 +46,7 @@ await step("головна відкривається", async () => { await has(
 await step("ліниве завантаження модулів: стаб → модуль → екран", async () => {
   const before = await page.evaluate(() => [typeof ccCheck, typeof INTERVIEW, typeof BUGS, !!ACTS.confcheck._stub]); if (before.join() !== "undefined,undefined,undefined,true") throw new Error("модулі вже завантажені на старті: " + before);
   await page.evaluate(() => ACTS.confcheck()); await page.waitForFunction(() => typeof ccCheck === "function" && view === "confcheck", null, { timeout: 5000 }); await has("Аналізатор конфігурацій");
-  await page.evaluate(() => loadLazy("all")); await page.waitForFunction(() => typeof INTERVIEW !== "undefined" && typeof BUGS !== "undefined" && typeof pcNew === "function" && typeof shCats === "function" && typeof icsBuild === "function" && typeof wlcGen === "function" && typeof saeGen === "function" && typeof cabEval === "function" && typeof jrData === "function", null, { timeout: 8000 }); await home(); });
+  await page.evaluate(() => loadLazy("all")); await page.waitForFunction(() => typeof INTERVIEW !== "undefined" && typeof BUGS !== "undefined" && typeof pcNew === "function" && typeof shCats === "function" && typeof icsBuild === "function" && typeof wlcGen === "function" && typeof saeGen === "function" && typeof cabEval === "function" && typeof jrData === "function" && typeof rdAnalyze === "function" && typeof caDiff === "function" && typeof ctCalc === "function" && typeof catPost === "function" && typeof naMatch === "function" && typeof ncFiles === "function" && window.LXT, null, { timeout: 8000 }); await home(); });
 await step("вкладки головної: Практика, Прогрес, Інструменти, Усе", async () => {
   await act('[data-act="hometab"][data-v="prac"]'); await has("Тест модуля"); await has("Симуляція CCNA");
   await act('[data-act="hometab"][data-v="prog"]'); await has("Статистика");
@@ -347,6 +347,24 @@ await step("сторінка прогресу і Telegram", async () => {
   await page.evaluate(() => ACTS.journey()); await has("Сторінка прогресу"); await act('[data-act="jrprev"]'); if (!(await page.locator("iframe[srcdoc]").count())) throw new Error("немає перегляду");
   await page.evaluate(() => ACTS.telegram()); await has("@BotFather"); const q = await page.evaluate(() => tgQueue()); if (!Array.isArray(q.due) || !Array.isArray(q.weak)) throw new Error("черга");
   const id = await page.evaluate(() => QB.find(x => (x.type || "mc") === "mc").id); await page.evaluate(i => { location.hash = "#q=" + i; }, id); await page.waitForTimeout(200); await has("Питання дня"); await page.evaluate(() => { view = "home"; S = null; render(); }); });
+await step("реальні дані: pcap-файл і syslog", async () => {
+  await page.evaluate(() => ACTS.realdata()); const mk = (await import(new URL("./mkpcap.js", import.meta.url).href)).default; const buf = mk.pcapng(mk.frames());
+  await page.setInputFiles("#rdfile", { name: "cap.pcapng", mimeType: "application/octet-stream", buffer: buf }); await page.waitForFunction(() => RDV.res, null, { timeout: 5000 }); await has("Кілька DHCP-серверів"); await act('[data-act="rdsel"][data-i="2"]');
+  await act('[data-act="rdtab"][data-k="log"]'); await page.fill("#rdlog", "%SW_MATM-4-MACFLAP_NOTIF: Host 0011.2233.4455 in vlan 10 is flapping between port Gi0/1 and port Gi0/2"); await act('[data-act="rdlog"]'); await has("Петля L2"); await home(); });
+await step("архів конфігурацій: дві версії, diff, аудит", async () => {
+  await page.evaluate(() => { lsSet(CA_LS, { devs: {} }); ACTS.cfgarch(); }); await page.fill("#catext", "hostname SW9\nenable secret 9 $9$abc\nline vty 0 4\n transport input telnet\ninterface Gi0/1\n switchport access vlan 10"); await act('[data-act="caadd"]'); await has("збережено версію 1");
+  await page.fill("#catext", "hostname SW9\nenable secret 9 $9$abc\nline vty 0 4\n transport input ssh\ninterface Gi0/1\n switchport access vlan 20"); await act('[data-act="caadd"]'); await has("збережено версію 2"); await has("виправлено:"); if (await page.locator("text=$9$abc").count()) throw new Error("секрет видно"); await home(); });
+await step("CCTV, NetAcad-імпорт, вакансія", async () => {
+  await page.evaluate(() => ACTS.cctv()); await has("Потік на NVR"); await page.locator('[data-ct="n"][data-i="0"]').fill("40"); await page.locator('[data-ct="n"][data-i="0"]').dispatchEvent("change"); if ((await page.evaluate(() => ctCalc(CTV).cams)) !== 48) throw new Error("камери не оновились");
+  await page.evaluate(() => ACTS.naimport()); const q = await page.evaluate(() => { const tr = window.QB_TR; const id = Object.keys(tr).find(k => QMAP[k] && tr[k].q && tr[k].q.length > 50); return { id, t: tr[id].q }; }); await page.fill("#natext", "Modules 1 - 4 Exam SRWE\nScore: 72%\n\n1. " + q.t); await act('[data-act="naparse"]'); await has("72%"); await has(q.id); await act('[data-act="natrain"]'); await has("Помилки з NetAcad"); await page.evaluate(() => { view = "home"; S = null; render(); });
+  await page.evaluate(() => ACTS.jobfit()); await page.fill("#jftext", "Network Engineer\nВимоги: VLAN, OSPF, Linux, Docker, Zabbix"); await act('[data-act="jfgo"]'); await has("План підготовки"); await act('[data-act="jfiv"]'); await page.waitForTimeout(300); if ((await page.evaluate(() => view)) !== "interview") throw new Error("співбесіда не стартувала"); await page.evaluate(() => { IV = null; view = "home"; render(); }); });
+await step("адаптивний іспит: 25+ відповідей і оцінка", async () => {
+  await page.evaluate(() => ACTS.cat()); await act('[data-act="catstart"]'); for (let i = 0; i < 45 && await page.evaluate(() => !CATV.done); i++) { await page.evaluate(() => { const q = QMAP[CATV.cur.id]; CATV.sel = q.a.slice(); }); await page.evaluate(() => ACTS.catans()); }
+  await has("Оцінка:"); const h = await page.evaluate(() => lsGet(CAT_LS, [])[0]); if (!h || h.n < 25 || h.score < 700) throw new Error(JSON.stringify(h)); await page.evaluate(() => { CATV = null; view = "home"; render(); }); });
+await step("NetDevOps: перевірка в браузері, Linux-лаба з nano", async () => {
+  await page.evaluate(() => ACTS.netci()); await act('[data-act="ncrun"]'); await page.waitForFunction(() => NCV.res, null, { timeout: 8000 }); await has("Перевірку пройдено");
+  await page.evaluate(() => openLab("lnx-listen")); await page.fill("#tin", "sudo nano /etc/api/api.conf"); await page.press("#tin", "Enter"); await page.waitForSelector("#lxed"); await page.fill("#lxed", "bind = 0.0.0.0\nport = 8080\n"); await act('[data-act="lxsave"]');
+  await page.fill("#tin", "sudo systemctl restart api"); await page.press("#tin", "Enter"); await page.fill("#tin", "ss -tlnp"); await page.press("#tin", "Enter"); await has("0.0.0.0:8080"); await act('[data-act="labcheck"]'); await has("З мережі 192.168.1.0/24 порт 8080 доступний"); await page.evaluate(() => { LAB = null; view = "home"; render(); }); });
 await step("налаштування", async () => { await page.evaluate(() => { view = "settings"; render(); }); await has("Норма часу"); await home(); });
 
 for (const extra of (globalThis.SMOKE_EXTRA || [])) await step(extra.name, () => extra.fn({ page, act, home, has }));
